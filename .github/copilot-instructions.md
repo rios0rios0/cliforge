@@ -67,7 +67,7 @@ cliforge/
 ├── Makefile               # Imports pipeline scripts (lint, test, sast)
 ├── go.mod                 # Module: github.com/rios0rios0/cliforge
 └── .github/
-    └── workflows/default.yaml  # CI/CD pipeline (delegates to rios0rios0/pipelines go-library workflow) plus a windows-latest test job
+    └── workflows/default.yaml  # CI/CD pipeline: calls the rios0rios0/pipelines go-library workflow, whose extra_test_* inputs add a windows-latest run to its tests stage
 ```
 
 ### Key Types

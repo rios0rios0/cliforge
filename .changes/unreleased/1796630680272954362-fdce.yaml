@@ -1,0 +1,3 @@
+kind: 'Changed'
+body: 'refreshed `AGENTS.md`, `.github/copilot-instructions.md` and the code-review skill to describe the Windows test run as an input of the shared pipeline, require `make lint` / `make sast` over direct tool calls, and drop restated code details and test-description rules for layers this library does not have'
+time: '2026-12-07T08:04:40.272900352Z'
