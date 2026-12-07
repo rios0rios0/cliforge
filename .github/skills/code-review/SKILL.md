@@ -149,11 +149,9 @@ See [Tests](https://github.com/rios0rios0/guide/wiki/Tests).
 ### Rules that hold for every test in this repository
 
 - **BDD blocks are mandatory.** Every test body carries `// given` / `// when` / `// then`
-  (`# given` / `# when` / `# then` in Python) delimiting preconditions, the action, and the
-  assertions. A test without them is a finding.
-- **Descriptions follow the layer.** Commands: `"should call <listener> when …"`.
-  Controllers: `"should respond <HTTP_STATUS> when …"`. Services and repositories:
-  `"should … when …"`, with at least one success and one failure case per public method.
+  delimiting preconditions, the action, and the assertions. A test without them is a finding.
+- **Descriptions are `"should … when …"`.** The guide's per-layer forms for listener commands
+  and HTTP controllers have no counterpart in this library.
 - **Mock libraries are banned** — the category, not just the names: `testify/mock`,
   `golang/mock`, `mockery`, `go-sqlmock`, `httpmock`, `gock`, Mockito, EasyMock, PowerMock,
   `unittest.mock`, `pytest-mock`, `responses`, `requests-mock`, `jest.mock()` module mocking,
@@ -232,7 +230,7 @@ See [Security](https://github.com/rios0rios0/guide/wiki/Security).
 A review that raises noise gets ignored. Do not report these:
 
 - The absence of a binary or CLI — that is the point of the module.
-- `selfupdate.Command` against the `<Operation><Entity>Command` naming rule or the `"should call <listener> when …"` description rule: it is the module's public entry point, not a listener-based command — it lives in `selfupdate.go`, exposes both `Execute` and `CheckForUpdates`, and renaming or reshaping it breaks every consumer. Its tests use `"should … when …"`.
+- `selfupdate.Command` against the `<Operation><Entity>Command` naming rule: it is the module's public entry point, not a listener-based command — it lives in `selfupdate.go`, exposes both `Execute` and `CheckForUpdates`, and renaming or reshaping it breaks every consumer.
 - Anything the guide does not require and this file does not list, unless it is a genuine correctness or security defect — say so plainly and label it a Suggestion.
 
 ## Review output format
