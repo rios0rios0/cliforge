@@ -13,6 +13,13 @@ nothing.
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-09
+
+### Changed
+
+- refreshed `AGENTS.md`, `.github/copilot-instructions.md` and the code-review skill to describe the Windows test run as an input of the shared pipeline, require `make lint` / `make sast` over direct tool calls, and drop restated code details and test-description rules for layers this library does not have
+- updated the shared ignore rules of `rios0rios0/pipelines` in `.gitignore`
+
 ## [0.5.4] - 2026-11-18
 
 ### Changed
