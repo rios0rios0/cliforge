@@ -13,6 +13,13 @@ nothing.
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-16
+
+### Changed
+
+- changed the Go modules `github.com/rios0rios0/testkit` from `v0.3.9` to `v0.3.10` and `golang.org/x/sys` from `v0.50.0` to `v0.51.0`
+- changed the Go version from `1.27.4` to `1.27.5`
+
 ## [0.5.5] - 2026-12-09
 
 ### Changed
