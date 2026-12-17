@@ -30,6 +30,15 @@ type Command struct {
 	now func() time.Time
 	// background runs the update check's lookup without holding up the command.
 	background func(task func())
+	// attestation states how the releases are attested, nil when an update does
+	// not verify the build provenance of its archive.
+	attestation *AttestationPolicy
+	// gitHubCLI locates gh, which verifies the build provenance.
+	gitHubCLI func() (string, error)
+	// gitHubCLIEnv is added to the environment gh runs in.
+	gitHubCLIEnv []string
+	// getenv reads the environment variable that sets the attestation mode.
+	getenv func(key string) string
 }
 
 // NewCommand creates a new Command parameterized for a specific CLI tool.
@@ -44,6 +53,9 @@ func NewCommand(owner, repo, binaryName, currentVersion string) *Command {
 		cacheDir:       os.UserCacheDir,
 		now:            time.Now,
 		background:     runInBackground,
+		gitHubCLI:      findGitHubCLI,
+		gitHubCLIEnv:   []string{gitHubCLIHost},
+		getenv:         os.Getenv,
 	}
 }
 
@@ -105,9 +117,11 @@ func (it *Command) promptForUpdate(latestVersion string) bool {
 }
 
 // performUpdate downloads asset, checks it against every digest the release
-// states for it, and installs the binary it holds in place of the running one.
-// Nothing is downloaded when the release states no usable digest, and nothing is
-// extracted from an archive that does not match.
+// states for it and, with an attestation policy, its build provenance, and
+// installs the binary it holds in place of the running one. Nothing is
+// downloaded when the release states no usable digest or its build provenance
+// cannot be verified when it has to be, and nothing is extracted from an archive
+// that does not match or that gh does not verify.
 func (it *Command) performUpdate(asset releaseAsset) error {
 	currentOS := platform.GetOS()
 
@@ -131,6 +145,11 @@ func (it *Command) performUpdate(asset releaseAsset) error {
 		}
 	}()
 
+	plan, err := it.planAttestation(asset, tempDir)
+	if err != nil {
+		return fmt.Errorf("refusing to install %s: %w", asset.name, err)
+	}
+
 	tempArchive := filepath.Join(tempDir, fmt.Sprintf("%s-archive", it.binaryName))
 
 	logger.Info("Downloading new version...")
@@ -141,6 +160,11 @@ func (it *Command) performUpdate(asset releaseAsset) error {
 
 	logger.Info("Verifying the download...")
 	err = verifyArchive(tempArchive, digests)
+	if err != nil {
+		return fmt.Errorf("refusing to install %s: %w", asset.name, err)
+	}
+
+	err = it.verifyAttestation(plan, tempArchive, asset)
 	if err != nil {
 		return fmt.Errorf("refusing to install %s: %w", asset.name, err)
 	}

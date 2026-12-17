@@ -1,6 +1,7 @@
 package selfupdate
 
 import (
+	"os/exec"
 	"time"
 
 	"github.com/rios0rios0/cliforge/pkg/platform"
@@ -87,4 +88,34 @@ func WithAbandonedLookups() TestOption {
 	return func(command *Command) {
 		command.background = func(func()) {}
 	}
+}
+
+// WithGitHubCLI makes the program at path the gh an update runs, with env added
+// to the environment it runs in.
+func WithGitHubCLI(path string, env ...string) TestOption {
+	return func(command *Command) {
+		command.gitHubCLI = func() (string, error) { return path, nil }
+		command.gitHubCLIEnv = append(command.gitHubCLIEnv, env...)
+	}
+}
+
+// WithoutGitHubCLI leaves gh out of the PATH an update looks it up on.
+func WithoutGitHubCLI() TestOption {
+	return func(command *Command) {
+		command.gitHubCLI = func() (string, error) { return "", exec.ErrNotFound }
+	}
+}
+
+// WithEnvironment makes variables the environment an update reads its
+// attestation mode from, in place of the process's own.
+func WithEnvironment(variables map[string]string) TestOption {
+	return func(command *Command) {
+		command.getenv = func(key string) string { return variables[key] }
+	}
+}
+
+// AttestationModeVariable is the environment variable that sets the attestation
+// mode of binaryName.
+func AttestationModeVariable(binaryName string) string {
+	return attestationModeVariable(binaryName)
 }

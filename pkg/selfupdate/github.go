@@ -45,6 +45,9 @@ type releaseAsset struct {
 	// checksumsURL locates the checksums.txt published beside the archive, empty
 	// when the release has none.
 	checksumsURL string
+	// bundleURL locates the attestation.jsonl published beside the archive, empty
+	// when the release has none.
+	bundleURL string
 }
 
 // fetchGitHubRelease fetches the latest release metadata from the GitHub API at
@@ -116,6 +119,8 @@ func fetchLatestRelease(apiBaseURL, owner, repo, binaryName string) (releaseAsse
 			found = true
 		case checksumsAssetName:
 			asset.checksumsURL = candidate.BrowserDownloadURL
+		case attestationBundleAssetName:
+			asset.bundleURL = candidate.BrowserDownloadURL
 		}
 	}
 	if !found {
@@ -127,33 +132,44 @@ func fetchLatestRelease(apiBaseURL, owner, repo, binaryName string) (releaseAsse
 
 // fetchChecksums downloads the checksums.txt at url.
 func fetchChecksums(url string) (string, error) {
+	body, err := fetchReleaseFile(url, checksumsAssetName, maxChecksumsSize)
+	if err != nil {
+		return "", err
+	}
+
+	return string(body), nil
+}
+
+// fetchReleaseFile downloads the file a release publishes as name at url, failing
+// when it is larger than maxSize bytes.
+func fetchReleaseFile(url, name string, maxSize int) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), fetchTimeout)
 	defer cancel()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return "", fmt.Errorf("error creating request: %w", err)
+		return nil, fmt.Errorf("error creating request: %w", err)
 	}
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("error downloading %s: %w", checksumsAssetName, err)
+		return nil, fmt.Errorf("error downloading %s: %w", name, err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("downloading %s returned status %d", checksumsAssetName, resp.StatusCode)
+		return nil, fmt.Errorf("downloading %s returned status %d", name, resp.StatusCode)
 	}
 
-	body, err := io.ReadAll(io.LimitReader(resp.Body, maxChecksumsSize+1))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, int64(maxSize)+1))
 	if err != nil {
-		return "", fmt.Errorf("error reading %s: %w", checksumsAssetName, err)
+		return nil, fmt.Errorf("error reading %s: %w", name, err)
 	}
-	if len(body) > maxChecksumsSize {
-		return "", fmt.Errorf("%s is larger than %d bytes", checksumsAssetName, maxChecksumsSize)
+	if len(body) > maxSize {
+		return nil, fmt.Errorf("%s is larger than %d bytes", name, maxSize)
 	}
 
-	return string(body), nil
+	return body, nil
 }
 
 // releaseAssetName is the name GoReleaser gives the archive of binaryName at

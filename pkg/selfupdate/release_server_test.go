@@ -43,11 +43,15 @@ type release struct {
 	// one listing its real SHA-256, and noChecksums publishes none at all.
 	checksums   string
 	noChecksums bool
-	// latestStatus, assetStatus and checksumsStatus override the HTTP status of
-	// the release lookup, of the download and of checksums.txt; zero means 200.
+	// bundle is the attestation.jsonl published beside the archive, nil for none.
+	bundle []byte
+	// latestStatus, assetStatus, checksumsStatus and bundleStatus override the
+	// HTTP status of the release lookup, of the download, of checksums.txt and of
+	// attestation.jsonl; zero means 200.
 	latestStatus    int
 	assetStatus     int
 	checksumsStatus int
+	bundleStatus    int
 }
 
 // releaseServer fakes the GitHub API and the release downloads for owner/repo,
@@ -58,6 +62,7 @@ type releaseServer struct {
 	lookups         atomic.Int32
 	downloads       atomic.Int32
 	checksumFetches atomic.Int32
+	bundleFetches   atomic.Int32
 }
 
 // newReleaseServer serves rel as the latest release until the test ends.
@@ -102,6 +107,14 @@ func newReleaseServer(t *testing.T, rel release) *releaseServer {
 		}
 		_, _ = w.Write([]byte(rel.checksums))
 	})
+	mux.HandleFunc("GET /attestation.jsonl", func(w http.ResponseWriter, _ *http.Request) {
+		server.bundleFetches.Add(1)
+		if rel.bundleStatus != 0 {
+			w.WriteHeader(rel.bundleStatus)
+			return
+		}
+		_, _ = w.Write(rel.bundle)
+	})
 	server.Server = httptest.NewServer(mux)
 	t.Cleanup(server.Close)
 	return server
@@ -124,6 +137,13 @@ func releaseAssets(serverURL string, rel release) []map[string]any {
 			"name":                 "checksums.txt",
 			"browser_download_url": serverURL + "/checksums.txt",
 			"digest":               "sha256:" + sha256Hex([]byte(rel.checksums)),
+		})
+	}
+	if rel.bundle != nil {
+		assets = append(assets, map[string]any{
+			"name":                 "attestation.jsonl",
+			"browser_download_url": serverURL + "/attestation.jsonl",
+			"digest":               "sha256:" + sha256Hex(rel.bundle),
 		})
 	}
 	return assets

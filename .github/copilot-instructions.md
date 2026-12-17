@@ -52,8 +52,10 @@ cliforge/
 │   │   ├── install_binary.go  # installBinary: stage, unique backup, swap, best-effort cleanup
 │   │   ├── check_for_updates.go # CheckForUpdates: passive startup version check; the day counts as checked once a lookup answers, at most 5 lookups/day
 │   │   ├── update_check_state.go # The check's state under os.UserCacheDir(): success marker and today's attempt count
-│   │   ├── github.go          # fetchLatestRelease: GitHub API call, asset matching by {binary}-{version}-{os}-{arch}.{ext}; fetchChecksums
+│   │   ├── github.go          # fetchLatestRelease: GitHub API call, asset matching by {binary}-{version}-{os}-{arch}.{ext}; fetchReleaseFile for checksums.txt and attestation.jsonl
 │   │   ├── verify_archive.go  # releaseDigests + verifyArchive: the archive must match the API digest and checksums.txt
+│   │   ├── attestation.go     # WithAttestation/AttestationPolicy: the opt-in build-provenance check, planned before the download and run by gh attestation verify after it
+│   │   ├── github_cli.go      # gh: found on PATH, 2.51.0 or later, its token checked, always run with GH_HOST=github.com
 │   │   ├── version.go         # CompareVersions: semver comparison, "dev" always older, zero-padding
 │   │   ├── version_test.go    # Unit tests for CompareVersions
 │   │   └── archive.go         # extractArchive: tar (Unix) or platform.OS.Extract, i.e. Go archive/zip (Windows)
@@ -79,6 +81,7 @@ cliforge/
 | `OSWindows`         | `platform`   | Windows implementation: the same pure-Go move/remove/extract                        |
 | `Info`      | `platform`   | Normalizes `runtime.GOOS`/`runtime.GOARCH` (handles Android-to-Linux mapping)        |
 | `Command` | `selfupdate` | Main public API: check for updates from GitHub releases, download, verify, replace   |
+| `AttestationPolicy` | `selfupdate` | Opt-in build-provenance check: the signer workflow and the first release publishing `attestation.jsonl` |
 | `CompareVersions`   | `selfupdate` | Semver comparison; `"dev"` always older; pads unequal-length versions with zeros      |
 | `GitHubRelease`     | `selfupdate` | JSON mapping for GitHub release API response                                         |
 
@@ -91,6 +94,7 @@ Consumer CLI tool
        -> selfupdate.CompareVersions (pure function)
        -> selfupdate.fetchLatestRelease (HTTP + JSON)
        -> selfupdate.releaseDigests / verifyArchive (API digest + checksums.txt, SHA-256)
+       -> selfupdate.planAttestation / verifyAttestation (opt-in: gh attestation verify, attestation.jsonl or the API)
        -> logrus (structured logging)
 ```
 

@@ -45,6 +45,9 @@ func (it *OSUnix) Remove(tempFilePath string) error {
 }
 
 func (it *OSUnix) MakeExecutable(filePath string) error {
+	// #nosec G302 -- an installed program must stay executable by every user who
+	// runs it, as the binary it replaces was: 0755 is the mode a program installed
+	// for everyone has, and the file holds nothing secret.
 	// nosemgrep: go.lang.correctness.permissions.file_permission.incorrect-default-permission
 	err := os.Chmod(filePath, osOrwxGrxUx)
 	if err != nil {
