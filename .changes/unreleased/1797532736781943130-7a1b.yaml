@@ -1,3 +1,0 @@
-kind: 'Added'
-body: 'added an opt-in build-provenance check to self-update: with `WithAttestation`, `gh attestation verify` has to prove that the release workflow built the archive on a GitHub-hosted runner before anything is installed, from the `attestation.jsonl` the release publishes, with no token, or through the GitHub API when gh holds one; `<BINARY>_ATTESTATION` (`auto`, `require` or `skip`) decides what happens when gh cannot verify it, and a release from `BundledSince` on is refused when its `attestation.jsonl` cannot be downloaded and gh holds no token'
-time: '2026-12-17T18:38:56.781879997Z'

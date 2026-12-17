@@ -13,6 +13,17 @@ nothing.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-17
+
+### Added
+
+- added an opt-in build-provenance check to self-update: with `WithAttestation`, `gh attestation verify` has to prove that the release workflow built the archive on a GitHub-hosted runner before anything is installed, from the `attestation.jsonl` the release publishes, with no token, or through the GitHub API when gh holds one; `<BINARY>_ATTESTATION` (`auto`, `require` or `skip`) decides what happens when gh cannot verify it, and a release from `BundledSince` on is refused when its `attestation.jsonl` cannot be downloaded and gh holds no token
+
+### Changed
+
+- changed the Go module `github.com/rios0rios0/testkit` from `v0.3.10` to `v0.3.11`
+- exempted the `0755` mode `MakeExecutable` gives an installed binary from gosec G302, which golangci-lint `2.16.0`, pinned by the shared pipelines on 2026-12-17, reports on it: an installed program has to stay executable by everyone who runs it
+
 ## [0.5.6] - 2026-12-16
 
 ### Changed

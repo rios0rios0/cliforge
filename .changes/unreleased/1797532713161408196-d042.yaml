@@ -1,3 +1,0 @@
-kind: 'Changed'
-body: 'exempted the `0755` mode `MakeExecutable` gives an installed binary from gosec G302, which golangci-lint `2.16.0`, pinned by the shared pipelines on 2026-12-17, reports on it: an installed program has to stay executable by everyone who runs it'
-time: '2026-12-17T18:38:33.16135294Z'
