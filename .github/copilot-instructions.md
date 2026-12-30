@@ -135,19 +135,6 @@ go test ./...         # Quick compile + test check during development (acceptabl
 3. `make test` -- all tests must pass
 4. `make sast` -- should report no new findings
 
-## Common Development Commands
-
-```bash
-# Full validation cycle
-go build ./... && make lint && make test
-
-# Quick test cycle during development
-go test ./...
-
-# Full security + quality gate
-make lint && make test && make sast
-```
-
 <!-- chlog:start -->
 ## Changelog (chlog) — MANDATORY
 
